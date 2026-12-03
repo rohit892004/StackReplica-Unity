@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8cc4d0303181ab94687eeb8eabed3e1a, type: 3}
+  m_Name: StackSettings
+  m_EditorClassIdentifier: 
+  baseSize: {x: 3, y: 3}
+  blockHeight: 0.3
+  basePillarHeight: 6
+  spawnDistance: 5
+  startSpeed: 2.6
+  speedPerBlock: 0.03
+  maxSpeed: 5
+  perfectTolerance: 0.08
+  minOverlap: 0.02
+  regrowAfterPerfects: 6
+  regrowAmount: 0.1
+  hueStepPerBlock: 0.011111111
+  blockSaturation: 0.55
+  blockValue: 0.95
+  backgroundHueOffset: 0.08
+  backgroundSaturation: 0.35
+  backgroundValue: 0.85
+  colourBlendTime: 0.4
+  cameraHalfWidth: 4.2
+  cameraMinSize: 5
+  cameraLookAhead: 1.5
+  cameraFollowTime: 0.25
+  gameOverZoomTime: 0.8
+  gameOverPadding: 2
+  ringGrow: 0.6
+  ringDuration: 0.35
+  popupDuration: 0.7
+  debrisLifetime: 3
+  restartDelay: 0.6
+  perfectBaseFrequency: 523.25
+  perfectNoteCount: 15
+  volume: 0.6

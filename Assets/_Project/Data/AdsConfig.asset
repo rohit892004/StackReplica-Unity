@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f196778b665fe87418579e29992dd94f, type: 3}
+  m_Name: AdsConfig
+  m_EditorClassIdentifier: 
+  androidAppKey: 2a24bd1a5
+  rewardedAdUnitId: 6mjt3kim3jx1up52
+  interstitialAdUnitId: esxhouptfwo2uy4j
+  enableTestSuite: 1
+  gameOversBetweenInterstitials: 3
+  minSecondsBetweenInterstitials: 60
+  interstitialDelaySeconds: 0.8
