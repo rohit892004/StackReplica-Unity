@@ -678,7 +678,7 @@ PlayerSettings:
   webWasm2023: 0
   scriptingDefineSymbols:
     Android: LEVELPLAY_DEPENDENCIES_INSTALLED;LEVELPLAY_EDM_INSTALLED;LEVELPLAY_SDK
-    Standalone: LEVELPLAY_SDK
+    Standalone: LEVELPLAY_SDK;LEVELPLAY_DEPENDENCIES_INSTALLED;LEVELPLAY_EDM_INSTALLED
   additionalCompilerArguments: {}
   platformArchitecture: {}
   scriptingBackend: {}

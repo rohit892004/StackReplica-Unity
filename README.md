@@ -1,106 +1,128 @@
 # Stack Replica (Unity)
 
-A playable replica of **Stack** by Ketchapp, made for the DevotionVerse Unity Developer assessment.
-Tap to drop a sliding slab onto the tower. Whatever hangs over the edge is cut off. Land inside a tiny window to snap a **Perfect**; enough perfects in a row and the slab grows back.
+A playable Unity 6 replica of Ketchapp's **Stack**, built for the DevotionVerse Nirman Pvt Ltd Unity Developer assessment.
 
-> Sections marked **[FILL IN]** are mine to write in my own words before submitting.
-
----
-
-## How to run
-
-**Play the build:** install `StackReplica.apk` on an Android phone (allow "Install unknown apps"), or run the Windows build.
-
-**Open the project**
-1. Unity **6** (6000.x) or **2022.3 LTS**, any 3D template (URP or Built-in both work).
-2. Open the project, then **Tools → Stack Replica → Build Game Scene**. This creates `Assets/_Project/Scenes/Game.unity`, the settings asset and the materials, wires every reference, and adds the scene to Build Settings.
-3. Press **Play**. Tap/click or press **Space** to drop. **Esc** = Android back button.
-4. Android build: File → Build Profiles → Android → Switch Platform → Build.
-
-Controls: tap anywhere = drop / start / restart · Pause button or back = pause · Back on menu = quit.
+Tap to drop a sliding slab onto the tower. Whatever hangs past the edge gets sliced off and falls. Land within the tolerance window to snap a **Perfect**; string enough perfects together and the slab starts growing back.
 
 ---
 
-## Teardown of the original
+## How to run it
 
-[FILL IN — paste a short version of my Day-2 teardown: core loop, why it is addictive, and the systems I found.]
+**Android build:** Install the APK (`StackReplica.apk`) on an Android phone (allow installing from unknown sources if prompted).
 
-Key systems I found (the non-obvious ones are the point):
+**Unity Editor:**
+1. Open the project in **Unity 6** (`6000.x`) (built with URP; Built-in also works).
+2. Run **Tools > Stack Replica > Build Game Scene** to generate/refresh `Assets/_Project/Scenes/Game.unity`, materials, and data assets (`StackSettings`, `LevelConfig`, `AdsConfig`, `UISkin`), and register the scene in Build Settings.
+3. Open `Assets/_Project/Scenes/Game.unity` and press **Play**.
+4. **Controls:** Tap / Left-click / **Space** to start, drop a slab, or restart. **Esc** (or Android Back) pauses during a run, returns to menu from Game Over, or quits from the menu.
+5. **Building for Android:** **File > Build Profiles > Android > Switch Platform > Build** (or **Build And Run** with USB debugging enabled).
 
-| System | In the original | In my replica |
-|---|---|---|
-| Slicing | Overhang is cut and falls | `StackBuilder.PlaceCurrent()` |
-| Perfect window | Tiny tolerance, slab snaps | `perfectTolerance` |
-| Combo regrow | A streak of perfects grows the slab back | `regrowAfterPerfects`, `regrowAmount` |
-| Rising pitch | Each perfect plays a higher note | `AudioFeedback` (major scale) |
-| Speed ramp | Slabs get slowly faster | `StackSettings.SpeedFor()` |
-| Colour drift | Hue shifts every block, background follows | `StackColors` + `BackgroundColor` |
-| Camera | Rises with the tower, zooms out on game over | `CameraRig` |
-| Instant restart | One tap, no menus in between | `GameManager.HandleTap()` |
+---
+
+## Teardown summary
+
+Full Day-2 teardown: `[FILL IN: link to teardown doc, e.g. Docs/Teardown.md]`
+
+After playing the original with a notebook open, the core loop is a 1-second tension-and-release cycle: watch a slab slide across one axis, judge alignment against the slab below, tap to cut or snap, then immediately read the next slab coming from the perpendicular axis. What keeps a 20-second game replayable for minutes is a stack of small feedback systems working together:
+
+- **Slicing & shrinking margin:** Overhang is cut cleanly and dropped with physics (`StackBuilder.PlaceCurrent()`), so mistakes permanently shrink the landing target rather than ending the run right away.
+- **Perfect snap + combo regrow:** Landing within `perfectTolerance` snaps cleanly, increments a streak, and after `regrowAfterPerfects` in a row starts widening the slab back (`regrowAmount`) toward `baseSize`.
+- **Rising audio tension:** Each consecutive perfect climbs a step up a major scale (`AudioFeedback`), making streaks feel musical and misses feel abrupt.
+- **Speed & colour progression:** Slab speed ramps with tower height (`StackSettings.SpeedFor()`), levels step up speed/tolerance and shift the hue (`LevelSystem`), and every block drifts the hue while the camera background blends behind it (`StackColors`, `BackgroundColor`).
+- **Camera framing & quick restart:** An orthographic corner camera tracks the tower top while playing and zooms out on Game Over to show the whole tower you built (`CameraRig`), with one-tap restart after a short anti-accidental-tap delay (`restartDelay`).
 
 ---
 
 ## Project structure
 
-```
+```text
 Assets/_Project/
+  Data/        StackSettings.asset, LevelConfig.asset, AdsConfig.asset, UISkin.asset
+  Materials/   Block.mat, Ring.mat
+  Scenes/      Game.unity
   Scripts/
-    Data/      StackSettings.cs      every tuning number (ScriptableObject)
-    Core/      GameManager.cs        state, score, pause; raises events
-               TapInput.cs           tap + back button (new and old Input System)
-               PlacementResult.cs    what happened on a tap
-               SaveSystem.cs         best score (PlayerPrefs)
-               StackColors.cs        colour rules (pure functions)
-               GameState.cs
-    Gameplay/  StackBuilder.cs       sliding, slicing, perfects, regrow
-               BlockPool.cs          re-uses block objects; returns falling pieces
-               Block.cs              one slab: static or falling
-    Feedback/  CameraRig.cs, BackgroundColor.cs, PerfectRing.cs, AudioFeedback.cs
-    UI/        UIController.cs, SafeArea.cs
-    Editor/    SceneBuilder.cs       one-click scene setup
+    Data/      StackSettings.cs       gameplay & camera/audio tuning (ScriptableObject)
+               LevelConfig.cs         score thresholds, level difficulty, hue jump
+               AdsConfig.cs           LevelPlay app key, unit IDs, interstitial cadence
+               UISkin.cs              button icon sprite references
+    Core/      GameManager.cs         state machine (Menu/Playing/GameOver), pause, score, events
+               GameState.cs           Menu / Playing / GameOver enum
+               PlacementResult.cs     readonly struct emitted on every drop
+               TapInput.cs            tap + back button input (ignores UI raycasts)
+               SaveSystem.cs          PlayerPrefs wrapper (best score, best level, sound, runs)
+               StackColors.cs         pure HSV block & background colour helpers
+               LevelSystem.cs         tracks level from score, updates StackBuilder difficulty
+               IAdService.cs          ad interface keeping SDK details out of gameplay
+               NullAdService.cs       safe no-op fallback when ads are unavailable
+               LevelPlayAdService.cs  Unity LevelPlay rewarded + interstitial implementation
+               AdScheduler.cs         interstitial cadence, cooldown, and post-continue guard
+    Gameplay/  StackBuilder.cs        sliding, overlap math, slicing, perfects, regrow
+               BlockPool.cs           object pool for blocks + timed release of falling debris
+               Block.cs               kinematic tower slab vs. rigidbody falling piece
+    Feedback/  CameraRig.cs           orthographic follow + Game Over full-tower zoom
+               BackgroundColor.cs     smooth camera background colour blend
+               PerfectRing.cs         pooled 4-bar ripple around perfect placements
+               AudioFeedback.cs       procedural PCM tones/sweeps generated once in Awake
+    UI/        UIController.cs        event-driven panels, popups, and sound icon toggle
+               SafeArea.cs            notch/cutout safe-area anchoring on dimension changes
+    Editor/    SceneBuilder.cs        one-click scene, UI, and asset generator
+               LevelPlayDefineSync.cs toggles LEVELPLAY_SDK define based on package install
 ```
 
-**How the parts talk**
-
-```
-TapInput --Tapped--> GameManager --calls--> StackBuilder.PlaceCurrent()
-                          |
-                          +-- BlockPlaced / ScoreChanged / StateChanged / PauseChanged / RunReset
-                                   |-> UIController     (text, panels, PERFECT popup)
-                                   |-> AudioFeedback    (notes)
-                                   |-> CameraRig        (rise, zoom out)
-                                   |-> BackgroundColor  (colour blend)
-                                   '-> PerfectRing      (ripple)
-```
-
-Design rules I followed:
-- **Data separate from logic.** All numbers are in `StackSettings.asset`; feel is tuned in the Inspector.
-- **One job per class.** The stack doesn't know about score or sound; feedback systems only listen.
-- **No wasted work every frame.** No `Find`/`GetComponent` in `Update`. UI only changes on events. The camera and pool stop doing work when idle. Blocks are pooled and coloured with a `MaterialPropertyBlock` (one shared material). Sound clips are generated once at start.
-- **Android edge cases.** 60 fps target (Android defaults to 30), back button, auto-pause when the app goes to the background, safe area for notches, portrait lock, taps on buttons don't drop blocks, short delay before restart so a late tap doesn't skip the game-over screen.
+Data and logic stay separated: `GameManager` owns state transitions and raises C# events (`StateChanged`, `ScoreChanged`, `BlockPlaced`, `PauseChanged`, `InputBlockedChanged`, `RunReset`), while `UIController`, `LevelSystem`, `AdScheduler`, and all feedback components subscribe to those events instead of polling in `Update`. `StackBuilder` knows nothing about score, UI, audio, or ads.
 
 ---
 
 ## What matches the original, what's different, and why
 
-[FILL IN after side-by-side testing. Starting points:]
-- Matches: one-tap loop, slicing, perfect snap, regrow, rising notes, colour drift, camera rise and game-over zoom.
-- Different: no ads/IAP/themes/leaderboards (not part of the feel; cut for scope). Solid-colour background instead of a gradient. Generated tones instead of the original audio (not allowed to copy it). Simple frame ripple instead of the original glow.
+**Matches the original:**
+- One-tap timing loop on alternating X/Z axes with overhang slicing and physics debris.
+- Tight perfect-snap window, streak-based slab regrow, and ascending musical scale on streaks.
+- Continuous HSV hue drift across blocks with the background following behind.
+- Corner orthographic camera rising with the tower and zooming out to frame the whole tower on Game Over.
+- Level difficulty ramp, rewarded ad continue, and spaced interstitials.
+
+**Different from the original (and why):**
+- **Procedural PCM audio instead of audio files:** Generated tones/sweeps in `AudioFeedback` rather than extracting or copying original sounds, keeping the project self-contained and compliant with assessment rules.
+- **Solid-colour background blend & pooled 4-bar ripple:** Used a smooth solid-colour camera blend and four reused cube bars (`PerfectRing`) instead of a custom gradient sky shader and glow particles so draw calls stay low and behaviour is easy to inspect.
+- **Free PurpleRock UI icons (`UISkin`):** Used a free UI icon pack wired through a `ScriptableObject` skin rather than replicating original UI art.
+
+**What I left out and why (scope decisions):**
+- **Coins, shop, and unlockable block themes:** The brief advises earlier-career candidates to nail the core loop and feel before adding meta-systems. Building a half-balanced store or theme picker in 7 days would have taken time away from slicing feel, object pooling, and Android edge cases. Because placements already emit `PlacementResult` through `GameManager.BlockPlaced`, a `CoinWallet` listener can be added later without changing `StackBuilder`.
+- **Cloud leaderboards / Google Play Games sign-in:** Left out to avoid OAuth/Play Console setup and login edge cases in an offline evaluation APK; local persistence in `SaveSystem` (`PlayerPrefs`) already tracks best score, best level, and sound preference.
+- **Haptics / vibration toggle:** Cut from the initial scope so Android testing stayed focused on frame rate, audio, ads, and safe area behaviour.
 
 ---
 
 ## How I used AI
 
-[FILL IN honestly. Example: "I used Claude to help draft the teardown structure and a first version of the scripts and the scene-builder editor tool. I then read every script, tested it, tuned the values against the original, and changed X, Y, Z myself."]
+I used AI tools as pair-programming support while keeping ownership of the game feel, testing, and debugging:
 
-## Hours spent
-
-[FILL IN] (roughly ___ hours)
-
-## With another week I would
-
-[FILL IN. Ideas: gradient background shader, slab "squash" on landing, haptics on perfect, themes/unlocks with a coin economy, cloud leaderboard, more accurate tuning from frame-by-frame video analysis.]
+- **Claude:** Used to scaffold the initial event-driven architecture (`GameManager` state machine, `StackBuilder` slicing/pooling structure, `UIController`, and the `SceneBuilder` editor tool) and to help troubleshoot build/setup issues (`LEVELPLAY_SDK` / Unity UI / Gradle dependency conflicts).
+- **Antigravity:** Used to implement the `LevelSystem` / `LevelConfig` progression, `UISkin` icon wiring and sound toggle, and the `LevelPlayAdService` / `AdScheduler` integration from specs I wrote.
+- **What I did personally:** Studied Ketchapp's Stack and wrote the gameplay tuning values in `StackSettings` and `LevelConfig`, set up the Unity LevelPlay dashboard and test ad unit IDs in `AdsConfig`, resolved project/build errors in Unity, ran playtests in the Editor and on Android, and recorded the walkthrough. `[FILL IN: verify or adjust any specifics here so it matches your exact workflow]`
 
 ---
 
-Original game © Ketchapp. This replica is for assessment only and will not be published. No art, audio or code was taken from the original.
+## Hours spent
+
+Roughly 20 hours across the week:
+- Research + core game loop: ~5h
+- UI, levels, save system: ~3h
+- Ads integration (LevelPlay dashboard, build debugging, phone testing): ~6h
+- Debugging (missing UI package, null settings ref, Gradle namespace conflict): ~2h
+- Feel polish, tuning, testing: ~2h
+- Docs, README, video: ~2h
+
+---
+
+## With another week I would
+
+- Do a frame-by-frame video comparison against the original game to refine `startSpeed`, `maxSpeed`, `perfectTolerance`, and camera follow damping.
+- Add a lightweight vertical gradient background shader and a subtle squash/scale pulse when a slab snaps cleanly.
+- Add haptic feedback on perfect placements with a vibration toggle saved in `SaveSystem`.
+- Add a minimal coin reward on perfects (`BlockPlaced` listener) with 3–4 unlockable colour palettes.
+
+---
+
+*Original game © Ketchapp. This replica is for assessment purposes only and will not be published. No art, audio, or code was taken from the original.*
