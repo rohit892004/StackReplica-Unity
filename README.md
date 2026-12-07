@@ -106,13 +106,13 @@ I used AI tools as pair-programming support while keeping ownership of the game 
 
 ## Hours spent
 
-Roughly 20 hours across the week:
-- Research + core game loop: ~5h
-- UI, levels, save system: ~3h
-- Ads integration (LevelPlay dashboard, build debugging, phone testing): ~6h
-- Debugging (missing UI package, null settings ref, Gradle namespace conflict): ~2h
-- Feel polish, tuning, testing: ~2h
-- Docs, README, video: ~2h
+Roughly 11hours across the week:
+- Research + core game loop: ~3h
+- UI, levels, save system: ~2h
+- Ads integration (LevelPlay dashboard, build debugging, phone testing): ~4h
+- Debugging (missing UI package, null settings ref, Gradle namespace conflict): ~1h
+- Feel polish, tuning, testing: ~1h
+- Docs, README, video: ~1h
 
 ---
 
