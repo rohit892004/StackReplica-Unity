@@ -32,6 +32,7 @@ namespace StackReplica
         Vector3 topCenter;  // only x and z are used
         Vector2 topSize;    // x = width (X axis), y = depth (Z axis)
 
+        public StackSettings Settings => settings;
         public float StartHue { get; private set; }
         public int Height => tower.Count;
         public float TopY => settings != null ? tower.Count * settings.blockHeight : 0f;

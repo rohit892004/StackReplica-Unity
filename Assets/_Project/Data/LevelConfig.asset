@@ -15,18 +15,18 @@ MonoBehaviour:
   levels:
   - scoreToReach: 0
     speedMultiplier: 1
-    perfectTolerance: 0.08
+    toleranceMultiplier: 1
   - scoreToReach: 10
     speedMultiplier: 1.15
-    perfectTolerance: 0.07
+    toleranceMultiplier: 0.875
   - scoreToReach: 25
     speedMultiplier: 1.3
-    perfectTolerance: 0.06
+    toleranceMultiplier: 0.75
   - scoreToReach: 45
     speedMultiplier: 1.45
-    perfectTolerance: 0.05
+    toleranceMultiplier: 0.625
   stepAfterLast: 25
   extraSpeedMultiplierPerLevel: 0.1
-  toleranceStepPerLevel: 0.005
-  minPerfectTolerance: 0.025
+  toleranceMultiplierStepPerLevel: 0.0625
+  minToleranceMultiplier: 0.3125
   levelUpHueShift: 0.08

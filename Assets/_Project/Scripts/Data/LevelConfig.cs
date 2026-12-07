@@ -14,25 +14,27 @@ namespace StackReplica
         public struct LevelEntry
         {
             public int scoreToReach;
+            // Multiplies StackSettings.SpeedFor() (StackSettings.startSpeed/maxSpeed is the source of truth).
             public float speedMultiplier;
-            public float perfectTolerance;
+            // Multiplies StackSettings.perfectTolerance (StackSettings is the Level 1 source of truth).
+            public float toleranceMultiplier;
         }
 
         [Header("Defined levels")]
         public LevelEntry[] levels =
         {
-            new LevelEntry { scoreToReach = 0,  speedMultiplier = 1.00f, perfectTolerance = 0.08f },
-            new LevelEntry { scoreToReach = 10, speedMultiplier = 1.15f, perfectTolerance = 0.07f },
-            new LevelEntry { scoreToReach = 25, speedMultiplier = 1.30f, perfectTolerance = 0.06f },
-            new LevelEntry { scoreToReach = 45, speedMultiplier = 1.45f, perfectTolerance = 0.05f },
+            new LevelEntry { scoreToReach = 0,  speedMultiplier = 1.00f, toleranceMultiplier = 1.00f },
+            new LevelEntry { scoreToReach = 10, speedMultiplier = 1.15f, toleranceMultiplier = 0.875f },
+            new LevelEntry { scoreToReach = 25, speedMultiplier = 1.30f, toleranceMultiplier = 0.75f },
+            new LevelEntry { scoreToReach = 45, speedMultiplier = 1.45f, toleranceMultiplier = 0.625f },
         };
 
         [Header("Endless scaling past last defined level")]
         [Tooltip("Blocks needed per level after the last entry in levels.")]
         public int stepAfterLast = 25;
         public float extraSpeedMultiplierPerLevel = 0.1f;
-        public float toleranceStepPerLevel = 0.005f;
-        public float minPerfectTolerance = 0.025f;
+        public float toleranceMultiplierStepPerLevel = 0.0625f;
+        public float minToleranceMultiplier = 0.3125f;
 
         [Header("Feedback")]
         [Range(0f, 0.5f)]
@@ -61,13 +63,13 @@ namespace StackReplica
             return level;
         }
 
-        /// <summary>Outputs speed multiplier and perfect tolerance for a 1-based level.</summary>
-        public void DifficultyForLevel(int level, out float speedMultiplier, out float perfectTolerance)
+        /// <summary>Outputs speed multiplier and scaled perfect tolerance from a StackSettings base tolerance.</summary>
+        public void DifficultyForLevel(int level, float baseTolerance, out float speedMultiplier, out float perfectTolerance)
         {
             if (levels == null || levels.Length == 0)
             {
                 speedMultiplier = 1f;
-                perfectTolerance = 0.08f;
+                perfectTolerance = baseTolerance;
                 return;
             }
 
@@ -75,15 +77,19 @@ namespace StackReplica
             if (clamped <= levels.Length)
             {
                 LevelEntry entry = levels[clamped - 1];
-                speedMultiplier = entry.speedMultiplier;
-                perfectTolerance = entry.perfectTolerance;
+                speedMultiplier = entry.speedMultiplier > 0f ? entry.speedMultiplier : 1f;
+                float mult = clamped == 1 ? 1f : (entry.toleranceMultiplier > 0f ? entry.toleranceMultiplier : 1f);
+                perfectTolerance = baseTolerance * mult;
                 return;
             }
 
             int extra = clamped - levels.Length;
             LevelEntry last = levels[levels.Length - 1];
-            speedMultiplier = last.speedMultiplier + extra * extraSpeedMultiplierPerLevel;
-            perfectTolerance = Mathf.Max(minPerfectTolerance, last.perfectTolerance - extra * toleranceStepPerLevel);
+            float lastSpeed = last.speedMultiplier > 0f ? last.speedMultiplier : 1f;
+            float lastMult = last.toleranceMultiplier > 0f ? last.toleranceMultiplier : 1f;
+            speedMultiplier = lastSpeed + extra * extraSpeedMultiplierPerLevel;
+            float endlessMult = Mathf.Max(minToleranceMultiplier, lastMult - extra * toleranceMultiplierStepPerLevel);
+            perfectTolerance = baseTolerance * endlessMult;
         }
     }
 }

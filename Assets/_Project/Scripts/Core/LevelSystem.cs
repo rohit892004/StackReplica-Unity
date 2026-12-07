@@ -9,6 +9,7 @@ namespace StackReplica
     /// </summary>
     public class LevelSystem : MonoBehaviour
     {
+        [SerializeField] StackSettings settings;
         [SerializeField] LevelConfig config;
         [SerializeField] GameManager game;
         [SerializeField] StackBuilder stack;
@@ -19,7 +20,8 @@ namespace StackReplica
 
         void Awake()
         {
-            if (config == null || game == null || stack == null)
+            if (settings == null && stack != null) settings = stack.Settings;
+            if (settings == null || config == null || game == null || stack == null)
             {
                 Debug.LogError("LevelSystem: a reference is missing. Run Tools > Stack Replica > Build Game Scene again.", this);
                 enabled = false;
@@ -67,7 +69,7 @@ namespace StackReplica
 
         void ApplyDifficulty()
         {
-            config.DifficultyForLevel(CurrentLevel, out float speedMultiplier, out float tolerance);
+            config.DifficultyForLevel(CurrentLevel, settings.perfectTolerance, out float speedMultiplier, out float tolerance);
             stack.SetDifficulty(speedMultiplier, tolerance);
         }
     }

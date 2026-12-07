@@ -19,6 +19,7 @@ namespace StackReplica
         [Header("Movement")]
         [Tooltip("How far from the tower centre a new slab starts and turns around.")]
         public float spawnDistance = 5f;
+        // Source of truth for base slab speed; LevelConfig multiplies this per level via speedMultiplier.
         [Tooltip("Slab speed at score 0, in metres per second.")]
         public float startSpeed = 2.6f;
         [Tooltip("Extra speed added for every block placed.")]
@@ -26,6 +27,7 @@ namespace StackReplica
         public float maxSpeed = 5f;
 
         [Header("Placement rules")]
+        // Source of truth for base (Level 1) perfect tolerance; LevelConfig scales this via toleranceMultiplier.
         [Tooltip("If the slab lands within this distance of the one below, it snaps: a PERFECT.")]
         public float perfectTolerance = 0.08f;
         [Tooltip("Overlap smaller than this counts as a miss (avoids paper-thin slabs).")]
