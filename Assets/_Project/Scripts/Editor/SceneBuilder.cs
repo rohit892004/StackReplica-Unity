@@ -19,6 +19,8 @@ namespace StackReplica.Editor
         const string SettingsPath = "Assets/_Project/Data/StackSettings.asset";
         const string LevelConfigPath = "Assets/_Project/Data/LevelConfig.asset";
         const string AdsConfigPath = "Assets/_Project/Data/AdsConfig.asset";
+        const string UISkinPath = "Assets/_Project/Data/UISkin.asset";
+        const string PurpleRockPath = "Assets/_Project/Game GUI Vol1/PurpleRock/PNG/";
         const string BlockMatPath = "Assets/_Project/Materials/Block.mat";
         const string RingMatPath = "Assets/_Project/Materials/Ring.mat";
         const string ScenePath = "Assets/_Project/Scenes/Game.unity";
@@ -40,6 +42,7 @@ namespace StackReplica.Editor
             StackSettings settings = LoadOrCreateSettings();
             LevelConfig levelConfig = LoadOrCreateLevelConfig();
             AdsConfig adsConfig = LoadOrCreateAdsConfig();
+            UISkin skin = LoadOrCreateUISkin();
             Material blockMat = LoadOrCreateMaterial(
                 BlockMatPath,
                 new[] { "Universal Render Pipeline/Lit", "Standard" },
@@ -113,6 +116,7 @@ namespace StackReplica.Editor
 
             SetSerializedFields(levelSystem, so =>
             {
+                so.FindProperty("settings").objectReferenceValue = settings;
                 so.FindProperty("config").objectReferenceValue = levelConfig;
                 so.FindProperty("game").objectReferenceValue = gameManager;
                 so.FindProperty("stack").objectReferenceValue = stackBuilder;
@@ -190,15 +194,15 @@ namespace StackReplica.Editor
             CreateText(menuPanel, "Title", "STACK", 170, FontStyle.Bold, 0.8f, new Vector2(1000f, 238f));
             var menuBestText = CreateText(menuPanel, "Best", string.Empty, 56, FontStyle.Normal, 0.72f, new Vector2(1000f, 78.4f));
             var menuBestLevelText = CreateText(menuPanel, "BestLevel", "BEST LEVEL 1", 42, FontStyle.Normal, 0.66f, new Vector2(1000f, 60f));
-            var soundButton = CreateButton(menuPanel, "SoundButton", "SOUND ON", new Vector2(0.85f, 0.95f), new Vector2(260f, 96f), out Text soundButtonText, 32);
-            var startButton = CreateButton(menuPanel, "StartButton", "START", new Vector2(0.5f, 0.18f), new Vector2(560f, 150f), out _);
+            var soundButton = CreateButton(menuPanel, "SoundButton", "SOUND ON", new Vector2(0.85f, 0.95f), new Vector2(260f, 96f), out Image soundButtonImage, 32, skin.soundOn);
+            var startButton = CreateButton(menuPanel, "StartButton", "START", new Vector2(0.5f, 0.18f), new Vector2(560f, 150f), out _, 56, skin.play);
             CreateText(menuPanel, "TapToPlay", "TAP TO PLAY", 36, FontStyle.Bold, 0.10f, new Vector2(1000f, 56f));
 
             // HUD panel
             var hudPanel = CreateRect(safeAreaRt, "HudPanel", Vector2.zero, Vector2.one, Vector2.zero);
             var scoreText = CreateText(hudPanel, "Score", "0", 160, FontStyle.Bold, 0.88f, new Vector2(1000f, 224f));
             var hudLevelText = CreateText(hudPanel, "Level", "LEVEL 1", 38, FontStyle.Bold, 0.815f, new Vector2(1000f, 56f));
-            var pauseButton = CreateButton(hudPanel, "PauseButton", "II", new Vector2(0.92f, 0.95f), new Vector2(130f, 130f), out _);
+            var pauseButton = CreateButton(hudPanel, "PauseButton", "II", new Vector2(0.92f, 0.95f), new Vector2(130f, 130f), out _, 56, skin.pause);
             var perfectText = CreateText(hudPanel, "PerfectPopup", "PERFECT", 72, FontStyle.Bold, 0.75f, new Vector2(1000f, 100.8f));
             var perfectPopup = perfectText.gameObject.AddComponent<CanvasGroup>();
             var levelPopupText = CreateText(hudPanel, "LevelPopup", "LEVEL 2", 96, FontStyle.Bold, 0.65f, new Vector2(1000f, 130f));
@@ -211,9 +215,9 @@ namespace StackReplica.Editor
             var finalBestText = CreateText(gameOverPanel, "FinalBest", "BEST 0", 60, FontStyle.Normal, 0.73f, new Vector2(1000f, 84f));
             var newBestText = CreateText(gameOverPanel, "NewBest", "NEW BEST!", 60, FontStyle.Bold, 0.67f, new Vector2(1000f, 84f));
             var finalLevelText = CreateText(gameOverPanel, "FinalLevel", "LEVEL 1", 48, FontStyle.Bold, 0.61f, new Vector2(1000f, 70f));
-            var continueButton = CreateButton(gameOverPanel, "ContinueButton", "WATCH AD TO CONTINUE", new Vector2(0.5f, 0.38f), new Vector2(640f, 130f), out _, 40);
-            var restartButton = CreateButton(gameOverPanel, "RestartButton", "RESTART", new Vector2(0.5f, 0.28f), new Vector2(560f, 130f), out _, 52);
-            var homeButton = CreateButton(gameOverPanel, "HomeButton", "HOME", new Vector2(0.5f, 0.18f), new Vector2(560f, 130f), out _, 52);
+            var continueButton = CreateButton(gameOverPanel, "ContinueButton", "WATCH AD TO CONTINUE", new Vector2(0.5f, 0.38f), new Vector2(640f, 130f), out _, 40, skin.watchAd);
+            var restartButton = CreateButton(gameOverPanel, "RestartButton", "RESTART", new Vector2(0.5f, 0.28f), new Vector2(560f, 130f), out _, 52, skin.restart);
+            var homeButton = CreateButton(gameOverPanel, "HomeButton", "HOME", new Vector2(0.5f, 0.18f), new Vector2(560f, 130f), out _, 52, skin.home);
             CreateText(gameOverPanel, "TapToRestart", "TAP TO RESTART", 36, FontStyle.Bold, 0.10f, new Vector2(1000f, 56f));
 
             // Pause panel
@@ -222,12 +226,13 @@ namespace StackReplica.Editor
             pauseBg.color = new Color(0f, 0f, 0f, 0.55f);
             pauseBg.raycastTarget = true;
             CreateText(pausePanel, "PausedLabel", "PAUSED", 110, FontStyle.Bold, 0.64f, new Vector2(1000f, 154f));
-            var resumeButton = CreateButton(pausePanel, "ResumeButton", "RESUME", new Vector2(0.5f, 0.48f), new Vector2(560f, 150f), out _);
-            var menuButton = CreateButton(pausePanel, "MenuButton", "MENU", new Vector2(0.5f, 0.37f), new Vector2(560f, 150f), out _);
+            var resumeButton = CreateButton(pausePanel, "ResumeButton", "RESUME", new Vector2(0.5f, 0.48f), new Vector2(560f, 150f), out _, 56, skin.resume);
+            var menuButton = CreateButton(pausePanel, "MenuButton", "MENU", new Vector2(0.5f, 0.37f), new Vector2(560f, 150f), out _, 56, skin.menu);
 
             SetSerializedFields(uiController, so =>
             {
                 so.FindProperty("settings").objectReferenceValue = settings;
+                so.FindProperty("skin").objectReferenceValue = skin;
                 so.FindProperty("game").objectReferenceValue = gameManager;
                 so.FindProperty("levels").objectReferenceValue = levelSystem;
                 so.FindProperty("menuPanel").objectReferenceValue = menuPanel.gameObject;
@@ -238,7 +243,7 @@ namespace StackReplica.Editor
                 so.FindProperty("menuBestLevelText").objectReferenceValue = menuBestLevelText;
                 so.FindProperty("startButton").objectReferenceValue = startButton;
                 so.FindProperty("soundButton").objectReferenceValue = soundButton;
-                so.FindProperty("soundButtonText").objectReferenceValue = soundButtonText;
+                so.FindProperty("soundButtonImage").objectReferenceValue = soundButtonImage;
                 so.FindProperty("scoreText").objectReferenceValue = scoreText;
                 so.FindProperty("hudLevelText").objectReferenceValue = hudLevelText;
                 so.FindProperty("pauseButton").objectReferenceValue = pauseButton;
@@ -320,6 +325,47 @@ namespace StackReplica.Editor
             return config;
         }
 
+        static UISkin LoadOrCreateUISkin()
+        {
+            UISkin skin = AssetDatabase.LoadAssetAtPath<UISkin>(UISkinPath);
+            bool created = skin == null;
+            if (created)
+            {
+                skin = ScriptableObject.CreateInstance<UISkin>();
+                AssetDatabase.CreateAsset(skin, UISkinPath);
+            }
+
+            // Fill any empty slots from PurpleRock/PNG while preserving existing custom sprites.
+            bool changed = AssignIfNull(ref skin.soundOn, "SoundON.png");
+            changed |= AssignIfNull(ref skin.soundOff, "SoundOFF.png");
+            changed |= AssignIfNull(ref skin.pause, "Pause.png");
+            changed |= AssignIfNull(ref skin.resume, "ResumeButton.png");
+            changed |= AssignIfNull(ref skin.menu, "Menu.png");
+            changed |= AssignIfNull(ref skin.home, "Home.png");
+            changed |= AssignIfNull(ref skin.restart, "Restart.png");
+            changed |= AssignIfNull(ref skin.play, "Play.png");
+            changed |= AssignIfNull(ref skin.watchAd, "WatchAdButton.png");
+
+            if (created || changed)
+            {
+                EditorUtility.SetDirty(skin);
+                AssetDatabase.SaveAssets();
+            }
+            return skin;
+        }
+
+        static bool AssignIfNull(ref Sprite field, string fileName)
+        {
+            if (field != null) return false;
+            field = AssetDatabase.LoadAssetAtPath<Sprite>(PurpleRockPath + fileName);
+            if (field == null)
+            {
+                Debug.LogWarning("SceneBuilder: could not load sprite at " + PurpleRockPath + fileName);
+                return false;
+            }
+            return true;
+        }
+
         static Material LoadOrCreateMaterial(string path, string[] shaderCandidates, Action<Material> configure)
         {
             Material mat = AssetDatabase.LoadAssetAtPath<Material>(path);
@@ -381,20 +427,22 @@ namespace StackReplica.Editor
             return text;
         }
 
-        static Button CreateButton(Transform parent, string name, string label, Vector2 anchor, Vector2 sizeDelta, out Text labelText, int fontSize = 56)
+        static Button CreateButton(Transform parent, string name, string label, Vector2 anchor, Vector2 sizeDelta, out Image buttonImage, int fontSize = 56, Sprite skinSprite = null)
         {
             var rt = CreateRect(parent, name, anchor, anchor, sizeDelta);
-            var img = rt.gameObject.AddComponent<Image>();
-            img.sprite = uiSprite;
-            img.type = Image.Type.Sliced;
-            img.color = new Color(1f, 1f, 1f, 0.3f);
-            img.raycastTarget = true;
+            buttonImage = rt.gameObject.AddComponent<Image>();
+            bool hasSkin = skinSprite != null;
+            buttonImage.sprite = hasSkin ? skinSprite : uiSprite;
+            buttonImage.type = hasSkin ? Image.Type.Simple : Image.Type.Sliced;
+            buttonImage.preserveAspect = hasSkin;
+            buttonImage.color = hasSkin ? Color.white : new Color(1f, 1f, 1f, 0.3f);
+            buttonImage.raycastTarget = true;
 
             var btn = rt.gameObject.AddComponent<Button>();
-            btn.targetGraphic = img;
+            btn.targetGraphic = buttonImage;
 
             var labelRt = CreateRect(rt, "Label", Vector2.zero, Vector2.one, Vector2.zero);
-            labelText = labelRt.gameObject.AddComponent<Text>();
+            var labelText = labelRt.gameObject.AddComponent<Text>();
             labelText.text = label;
             labelText.font = defaultFont;
             labelText.fontSize = fontSize;
@@ -408,6 +456,8 @@ namespace StackReplica.Editor
             var shadow = labelRt.gameObject.AddComponent<Shadow>();
             shadow.effectColor = new Color(0f, 0f, 0f, 0.25f);
             shadow.effectDistance = new Vector2(3f, -3f);
+
+            if (hasSkin) labelRt.gameObject.SetActive(false);
 
             return btn;
         }

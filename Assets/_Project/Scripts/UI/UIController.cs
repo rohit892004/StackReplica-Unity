@@ -12,6 +12,7 @@ namespace StackReplica
     public class UIController : MonoBehaviour
     {
         [SerializeField] StackSettings settings;
+        [SerializeField] UISkin skin;
         [SerializeField] GameManager game;
         [SerializeField] LevelSystem levels;
 
@@ -26,7 +27,7 @@ namespace StackReplica
         [SerializeField] Text menuBestLevelText;
         [SerializeField] Button startButton;
         [SerializeField] Button soundButton;
-        [SerializeField] Text soundButtonText;
+        [SerializeField] Image soundButtonImage;
 
         [Header("HUD")]
         [SerializeField] Text scoreText;
@@ -56,7 +57,7 @@ namespace StackReplica
 
         void Awake()
         {
-            if (settings == null || game == null || levels == null)
+            if (settings == null || skin == null || game == null || levels == null)
             {
                 Debug.LogError("UIController: a reference is missing. Run Tools > Stack Replica > Build Game Scene again.", this);
                 enabled = false;
@@ -73,6 +74,12 @@ namespace StackReplica
             perfectPopup.alpha = 0f;
             levelPopup.alpha = 0f;
             pausePanel.SetActive(false);
+        }
+
+        void Start()
+        {
+            // Sync after GameManager.Awake() has loaded SaveSystem.
+            UpdateSoundIcon();
         }
 
         void OnEnable()
@@ -111,7 +118,7 @@ namespace StackReplica
             {
                 menuBestText.text = game.BestScore > 0 ? "BEST " + game.BestScore : "";
                 menuBestLevelText.text = "BEST LEVEL " + SaveSystem.BestLevel;
-                UpdateSoundLabel();
+                UpdateSoundIcon();
             }
             else if (state == GameState.GameOver)
             {
@@ -180,12 +187,13 @@ namespace StackReplica
         void ToggleSound()
         {
             SaveSystem.SetSoundEnabled(!SaveSystem.SoundEnabled);
-            UpdateSoundLabel();
+            UpdateSoundIcon();
         }
 
-        void UpdateSoundLabel()
+        void UpdateSoundIcon()
         {
-            soundButtonText.text = SaveSystem.SoundEnabled ? "SOUND ON" : "SOUND OFF";
+            if (soundButtonImage == null || skin == null) return;
+            soundButtonImage.sprite = SaveSystem.SoundEnabled ? skin.soundOn : skin.soundOff;
         }
 
         void HidePopups()
