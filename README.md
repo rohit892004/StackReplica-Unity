@@ -6,9 +6,16 @@ Tap to drop a sliding slab onto the tower. Whatever hangs past the edge gets sli
 
 ---
 
+## Deliverables
+
+- **APK + Demo Video**: [Google Drive folder](https://drive.google.com/drive/folders/1yPsZd59zAwgYDTh0COTYSIFszwRLFDBl?usp=drive_link)
+- **Repo**: this GitHub repo (source + commit history)
+
+---
+
 ## How to run it
 
-**Android build:** Install the APK (`StackReplica.apk`) on an Android phone (allow installing from unknown sources if prompted).
+**Android build:** Download and install the APK from the [Google Drive folder](https://drive.google.com/drive/folders/1yPsZd59zAwgYDTh0COTYSIFszwRLFDBl?usp=drive_link) on an Android phone (allow installing from unknown sources if prompted).
 
 **Unity Editor:**
 1. Open the project in **Unity 6** (`6000.x`) (built with URP; Built-in also works).
@@ -19,9 +26,17 @@ Tap to drop a sliding slab onto the tower. Whatever hangs past the edge gets sli
 
 ---
 
+## Game Chosen
+
+**Stack** (Ketchapp) — a one-tap tower-stacking game.
+
+I picked it because the core loop is tiny but the feel is everything: timing, perfect window, combo feedback and camera all matter more than visuals. That made it realistic to polish well in 7 days with under-2-years experience, and it has several non-obvious systems (perfect tolerance, block regrow on combo streaks, rising pitch, color shift) worth demonstrating understanding of, not just visuals to copy.
+
+---
+
 ## Teardown summary
 
-Full Day-2 teardown: `[FILL IN: link to teardown doc, e.g. Docs/Teardown.md]`
+Full Day-2 teardown: [Google Drive folder](https://drive.google.com/drive/folders/1yPsZd59zAwgYDTh0COTYSIFszwRLFDBl?usp=drive_link) (included alongside the APK and demo video).
 
 After playing the original with a notebook open, the core loop is a 1-second tension-and-release cycle: watch a slab slide across one axis, judge alignment against the slab below, tap to cut or snap, then immediately read the next slab coming from the perpendicular axis. What keeps a 20-second game replayable for minutes is a stack of small feedback systems working together:
 
@@ -71,6 +86,8 @@ Assets/_Project/
 
 Data and logic stay separated: `GameManager` owns state transitions and raises C# events (`StateChanged`, `ScoreChanged`, `BlockPlaced`, `PauseChanged`, `InputBlockedChanged`, `RunReset`), while `UIController`, `LevelSystem`, `AdScheduler`, and all feedback components subscribe to those events instead of polling in `Update`. `StackBuilder` knows nothing about score, UI, audio, or ads.
 
+**Note on commit history:** the initial build (core loop, UI, levels, ads) was committed as a single large commit while iterating quickly early in the week. All changes from there onward are committed in small, incremental steps.
+
 ---
 
 ## What matches the original, what's different, and why
@@ -100,13 +117,13 @@ I used AI tools as pair-programming support while keeping ownership of the game 
 
 - **Claude:** Used to scaffold the initial event-driven architecture (`GameManager` state machine, `StackBuilder` slicing/pooling structure, `UIController`, and the `SceneBuilder` editor tool) and to help troubleshoot build/setup issues (`LEVELPLAY_SDK` / Unity UI / Gradle dependency conflicts).
 - **Antigravity:** Used to implement the `LevelSystem` / `LevelConfig` progression, `UISkin` icon wiring and sound toggle, and the `LevelPlayAdService` / `AdScheduler` integration from specs I wrote.
-- **What I did personally:** Studied Ketchapp's Stack and wrote the gameplay tuning values in `StackSettings` and `LevelConfig`, set up the Unity LevelPlay dashboard and test ad unit IDs in `AdsConfig`, resolved project/build errors in Unity, ran playtests in the Editor and on Android, and recorded the walkthrough. `[FILL IN: verify or adjust any specifics here so it matches your exact workflow]`
+- **What I did personally:** Studied Ketchapp's Stack and wrote the gameplay tuning values in `StackSettings` and `LevelConfig`, set up the Unity LevelPlay dashboard and test ad unit IDs in `AdsConfig`, resolved project/build errors in Unity, ran playtests in the Editor and on Android, and recorded the walkthrough.
 
 ---
 
 ## Hours spent
 
-Roughly 11hours across the week:
+Roughly 11 hours across the week:
 - Research + core game loop: ~3h
 - UI, levels, save system: ~2h
 - Ads integration (LevelPlay dashboard, build debugging, phone testing): ~4h
